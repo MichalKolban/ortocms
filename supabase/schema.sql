@@ -29,3 +29,17 @@ create policy "courses_public_read" on courses
 -- Uczestnicy tylko przez service role (webhook Stripe)
 alter table participants enable row level security;
 -- brak polityki SELECT/INSERT dla anon — dostęp tylko przez service role key
+
+-- Atomowy dekrement miejsc — zwraca błąd jeśli brak wolnych miejsc
+create or replace function decrement_available_seats(p_course_id uuid)
+returns void language plpgsql as $$
+begin
+  update courses
+  set available_seats = available_seats - 1
+  where id = p_course_id and available_seats > 0;
+
+  if not found then
+    raise exception 'no_seats_available' using errcode = 'P0001';
+  end if;
+end;
+$$;
