@@ -1,0 +1,131 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { updateCourse } from "@/actions/courses";
+import type { Course } from "@/types/course";
+
+async function EditForm({ id }: { id: string }) {
+  const supabase = createAdminClient();
+
+  const { data: course } = await supabase
+    .from("courses")
+    .select("*")
+    .eq("id", id)
+    .single<Course>();
+
+  if (!course) notFound();
+
+  const dateLocal = new Date(course.date).toISOString().slice(0, 16);
+  const priceZl = (course.price / 100).toFixed(2);
+
+  return (
+    <div className="bg-white rounded-xl border border-gray-200 p-8 max-w-2xl">
+      <form action={updateCourse} className="flex flex-col gap-5">
+        <input type="hidden" name="id" value={course.id} />
+
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-medium text-gray-700">Nazwa kursu</label>
+          <input
+            name="name"
+            type="text"
+            required
+            defaultValue={course.name}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-medium text-gray-700">Opis (opcjonalny)</label>
+          <textarea
+            name="description"
+            rows={3}
+            defaultValue={course.description ?? ""}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-medium text-gray-700">Data i godzina</label>
+          <input
+            name="date"
+            type="datetime-local"
+            required
+            defaultValue={dateLocal}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-gray-700">
+              Liczba miejsc
+              <span className="ml-1 font-normal text-gray-400">
+                ({course.available_seats} wolnych)
+              </span>
+            </label>
+            <input
+              name="total_seats"
+              type="number"
+              required
+              min="1"
+              defaultValue={course.total_seats}
+              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-gray-700">Cena (PLN)</label>
+            <input
+              name="price"
+              type="number"
+              required
+              min="1"
+              step="0.01"
+              defaultValue={priceZl}
+              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+            />
+          </div>
+        </div>
+
+        <div className="flex gap-3 pt-2">
+          <button
+            type="submit"
+            className="px-5 py-2.5 rounded-lg bg-gray-900 text-white text-sm font-medium hover:bg-gray-700 transition-colors"
+          >
+            Zapisz zmiany
+          </button>
+          <Link
+            href="/admin"
+            className="px-5 py-2.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+          >
+            Anuluj
+          </Link>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+type Props = {
+  params: Promise<{ id: string }>;
+};
+
+export default async function EdytujKursPage({ params }: Props) {
+  const { id } = await params;
+
+  return (
+    <>
+      <div className="flex items-center gap-4 mb-6">
+        <Link href="/admin" className="text-sm text-gray-500 hover:text-gray-900">
+          ← Kursy
+        </Link>
+        <h1 className="text-2xl font-bold">Edytuj kurs</h1>
+      </div>
+
+      <Suspense fallback={<p className="text-gray-400">Ładowanie…</p>}>
+        <EditForm id={id} />
+      </Suspense>
+    </>
+  );
+}
