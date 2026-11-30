@@ -7,14 +7,15 @@ import { formatDate, formatPrice } from "@/lib/format";
 import type { Course } from "@/types/course";
 
 async function CourseDetail({
-  id,
-  success,
-  error,
+  params,
+  searchParams,
 }: {
-  id: string;
-  success: boolean;
-  error: string | null;
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ success?: string; error?: string }>;
 }) {
+  const { id } = await params;
+  const { success, error } = await searchParams;
+
   const supabase = createPublicClient();
   const { data: course } = await supabase
     .from("courses")
@@ -47,7 +48,7 @@ async function CourseDetail({
         </span>
       </div>
 
-      {success && (
+      {success === "true" && (
         <div className="mb-8 p-4 bg-green-50 border border-green-200 rounded-lg text-green-800 text-sm">
           Płatność zakończona. Potwierdzenie zapisu zostanie wysłane emailem.
         </div>
@@ -88,10 +89,7 @@ type Props = {
   searchParams: Promise<{ success?: string; error?: string }>;
 };
 
-export default async function CoursePage({ params, searchParams }: Props) {
-  const { id } = await params;
-  const { success, error } = await searchParams;
-
+export default function CoursePage({ params, searchParams }: Props) {
   return (
     <main className="max-w-2xl mx-auto px-4 py-16">
       <Link
@@ -102,11 +100,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
       </Link>
 
       <Suspense fallback={<p className="text-gray-400 mt-4">Ładowanie…</p>}>
-        <CourseDetail
-          id={id}
-          success={success === "true"}
-          error={error ?? null}
-        />
+        <CourseDetail params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );

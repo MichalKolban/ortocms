@@ -20,7 +20,8 @@ type Course = {
   available_seats: number;
 };
 
-async function ParticipantsList({ courseId }: { courseId: string }) {
+async function ParticipantsList({ params }: { params: Promise<{ id: string }> }) {
+  const { id: courseId } = await params;
   const supabase = createAdminClient();
 
   const { data: course } = await supabase
@@ -42,12 +43,11 @@ async function ParticipantsList({ courseId }: { courseId: string }) {
 
   return (
     <>
-      <div className="mb-6">
-        <p className="text-gray-500 text-sm">{formatDate(course.date)}</p>
-        <p className="text-sm text-gray-500 mt-1">
-          {enrolled} / {course.total_seats} miejsc zajętych
-        </p>
-      </div>
+      <h1 className="text-2xl font-bold mb-1">{course.name} — uczestnicy</h1>
+      <p className="text-gray-500 text-sm mb-1">{formatDate(course.date)}</p>
+      <p className="text-sm text-gray-500 mb-6">
+        {enrolled} / {course.total_seats} miejsc zajętych
+      </p>
 
       {!participants || participants.length === 0 ? (
         <p className="text-gray-500">Brak zapisanych uczestników.</p>
@@ -67,10 +67,7 @@ async function ParticipantsList({ courseId }: { courseId: string }) {
                 <tr key={p.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3 font-medium text-gray-900">{p.name}</td>
                   <td className="px-4 py-3 text-gray-600">
-                    <a
-                      href={`mailto:${p.email}`}
-                      className="hover:text-gray-900 transition-colors"
-                    >
+                    <a href={`mailto:${p.email}`} className="hover:text-gray-900 transition-colors">
                       {p.email}
                     </a>
                   </td>
@@ -100,29 +97,17 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-export default async function UczestnicyPage({ params }: Props) {
-  const { id } = await params;
-  const supabase = createAdminClient();
-
-  const { data: course } = await supabase
-    .from("courses")
-    .select("name")
-    .eq("id", id)
-    .single<{ name: string }>();
-
+export default function UczestnicyPage({ params }: Props) {
   return (
     <>
-      <div className="flex items-center gap-4 mb-6">
+      <div className="mb-6">
         <Link href="/admin" className="text-sm text-gray-500 hover:text-gray-900">
           ← Kursy
         </Link>
-        <h1 className="text-2xl font-bold">
-          {course?.name ?? "Kurs"} — uczestnicy
-        </h1>
       </div>
 
       <Suspense fallback={<p className="text-gray-400">Ładowanie…</p>}>
-        <ParticipantsList courseId={id} />
+        <ParticipantsList params={params} />
       </Suspense>
     </>
   );

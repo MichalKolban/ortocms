@@ -5,7 +5,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { updateCourse } from "@/actions/courses";
 import type { Course } from "@/types/course";
 
-async function EditForm({ id }: { id: string }) {
+async function EditForm({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const supabase = createAdminClient();
 
   const { data: course } = await supabase
@@ -111,9 +112,7 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-export default async function EdytujKursPage({ params }: Props) {
-  const { id } = await params;
-
+export default function EdytujKursPage({ params }: Props) {
   return (
     <>
       <div className="flex items-center gap-4 mb-6">
@@ -124,7 +123,7 @@ export default async function EdytujKursPage({ params }: Props) {
       </div>
 
       <Suspense fallback={<p className="text-gray-400">Ładowanie…</p>}>
-        <EditForm id={id} />
+        <EditForm params={params} />
       </Suspense>
     </>
   );

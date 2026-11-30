@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { sendConfirmationEmail } from "@/lib/email";
 
 export async function POST(request: NextRequest) {
   const body = await request.text();
@@ -80,6 +81,23 @@ export async function POST(request: NextRequest) {
   if (insertError) {
     console.error("Zapis uczestnika nieudany:", insertError.message);
     return NextResponse.json({ error: "Błąd zapisu" }, { status: 500 });
+  }
+
+  // Pobierz dane kursu do emaila
+  const { data: course } = await supabase
+    .from("courses")
+    .select("name, date")
+    .eq("id", courseId)
+    .single<{ name: string; date: string }>();
+
+  if (course && participantEmail) {
+    await sendConfirmationEmail({
+      to: participantEmail,
+      participantName,
+      courseName: course.name,
+      courseDate: course.date,
+      price: paymentIntent.amount,
+    });
   }
 
   return NextResponse.json({ received: true });
