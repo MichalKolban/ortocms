@@ -4,6 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { formatDate, formatPrice } from "@/lib/format";
 import { CourseCard } from "./CourseCard";
 
+export const dynamic = "force-dynamic";
+
 type CourseRow = {
   id: string;
   name: string;
