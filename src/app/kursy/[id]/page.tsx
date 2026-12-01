@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -29,6 +30,17 @@ async function CourseDetail({
 
   return (
     <>
+      {course.image_url && (
+        <div className="relative w-full h-64 rounded-xl overflow-hidden mt-4 mb-6">
+          <Image
+            src={course.image_url}
+            alt={course.name}
+            fill
+            className="object-cover"
+            priority
+          />
+        </div>
+      )}
       <h1 className="text-3xl font-bold mt-4 mb-2">{course.name}</h1>
 
       <div className="flex gap-6 text-sm text-gray-500 mb-8">

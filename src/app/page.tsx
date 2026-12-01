@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { createPublicClient } from "@/lib/supabase/public";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { Course } from "@/types/course";
@@ -18,50 +19,57 @@ async function CourseList() {
   return (
     <ul className="space-y-6">
       {(courses as Course[]).map((course) => (
-        <li
-          key={course.id}
-          className="border border-gray-200 rounded-xl p-6 hover:border-gray-400 transition-colors"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-semibold">{course.name}</h2>
-              <p className="text-sm text-gray-500 mt-1">
-                {formatDate(course.date)}
-              </p>
+        <li key={course.id}>
+          <Link
+            href={`/kursy/${course.id}`}
+            className="block border border-gray-200 rounded-xl overflow-hidden hover:border-gray-400 transition-colors cursor-pointer"
+          >
+            {course.image_url && (
+              <div className="relative w-full h-48">
+                <Image
+                  src={course.image_url}
+                  alt={course.name}
+                  fill
+                  className="object-cover"
+                />
+              </div>
+            )}
+            <div className="p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-semibold">{course.name}</h2>
+                <p className="text-sm text-gray-500 mt-1">
+                  {formatDate(course.date)}
+                </p>
+              </div>
+              <span className="text-lg font-bold whitespace-nowrap">
+                {formatPrice(course.price)}
+              </span>
             </div>
-            <span className="text-lg font-bold whitespace-nowrap">
-              {formatPrice(course.price)}
-            </span>
-          </div>
 
-          {course.description && (
-            <p className="text-gray-600 text-sm mt-3 line-clamp-2">
-              {course.description}
-            </p>
-          )}
+            {course.description && (
+              <p className="text-gray-600 text-sm mt-3 line-clamp-2">
+                {course.description}
+              </p>
+            )}
 
-          <div className="flex items-center justify-between mt-4">
-            <span
-              className={`text-sm font-medium ${
-                course.available_seats === 0
-                  ? "text-red-600"
-                  : course.available_seats <= 3
-                  ? "text-orange-500"
-                  : "text-green-600"
-              }`}
-            >
-              {course.available_seats === 0
-                ? "Brak miejsc"
-                : `${course.available_seats} wolnych miejsc`}
-            </span>
-
-            <Link
-              href={`/kursy/${course.id}`}
-              className="text-sm font-medium underline underline-offset-2 hover:no-underline"
-            >
-              Szczegóły →
-            </Link>
-          </div>
+            <div className="mt-4">
+              <span
+                className={`text-sm font-medium ${
+                  course.available_seats === 0
+                    ? "text-red-600"
+                    : course.available_seats <= 3
+                    ? "text-orange-500"
+                    : "text-green-600"
+                }`}
+              >
+                {course.available_seats === 0
+                  ? "Brak miejsc"
+                  : `${course.available_seats} wolnych miejsc`}
+              </span>
+            </div>
+            </div>
+          </Link>
         </li>
       ))}
     </ul>

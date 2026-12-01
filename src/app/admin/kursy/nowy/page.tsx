@@ -20,6 +20,15 @@ export default function NowyCursPage() {
             <Field label="Liczba miejsc" name="total_seats" type="number" min="1" required />
             <Field label="Cena (PLN)" name="price" type="number" min="1" step="0.01" required />
           </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-gray-700">Zdjęcie kursu (opcjonalne)</label>
+            <input
+              name="image"
+              type="file"
+              accept="image/*"
+              className="text-sm text-gray-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-gray-300 file:text-sm file:font-medium file:bg-white file:text-gray-700 hover:file:bg-gray-50"
+            />
+          </div>
           <div className="flex gap-3 pt-2">
             <button
               type="submit"

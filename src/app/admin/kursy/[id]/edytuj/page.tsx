@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -87,6 +88,31 @@ async function EditForm({ params }: { params: Promise<{ id: string }> }) {
               className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
             />
           </div>
+        </div>
+
+        <input type="hidden" name="existing_image_url" value={course.image_url ?? ""} />
+
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-medium text-gray-700">Zdjęcie kursu</label>
+          {course.image_url && (
+            <div className="relative w-full h-48 rounded-lg overflow-hidden border border-gray-200 mb-2">
+              <Image
+                src={course.image_url}
+                alt={course.name}
+                fill
+                className="object-cover"
+              />
+            </div>
+          )}
+          <input
+            name="image"
+            type="file"
+            accept="image/*"
+            className="text-sm text-gray-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-gray-300 file:text-sm file:font-medium file:bg-white file:text-gray-700 hover:file:bg-gray-50"
+          />
+          {course.image_url && (
+            <p className="text-xs text-gray-400">Zostaw puste, żeby zachować aktualne zdjęcie.</p>
+          )}
         </div>
 
         <div className="flex gap-3 pt-2">
