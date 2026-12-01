@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createCheckoutSession } from "@/actions/checkout";
 import { formatDate, formatPrice } from "@/lib/format";
+import { PublicHeader } from "@/components/PublicHeader";
 import type { Course } from "@/types/course";
 
 async function CourseDetail({
@@ -27,11 +28,12 @@ async function CourseDetail({
   if (!course) notFound();
 
   const sold_out = course.available_seats === 0;
+  const low = !sold_out && course.available_seats <= 3;
 
   return (
-    <>
+    <div className="border border-[#E8ECEF] bg-white">
       {course.image_url && (
-        <div className="relative w-full h-64 rounded-xl overflow-hidden mt-4 mb-6">
+        <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#EEF3F7]">
           <Image
             src={course.image_url}
             alt={course.name}
@@ -41,58 +43,71 @@ async function CourseDetail({
           />
         </div>
       )}
-      <h1 className="text-3xl font-bold mt-4 mb-2">{course.name}</h1>
 
-      <div className="flex gap-6 text-sm text-gray-500 mb-8">
-        <span>{formatDate(course.date)}</span>
-        <span
-          className={
-            sold_out
-              ? "text-red-600 font-medium"
-              : course.available_seats <= 3
-              ? "text-orange-500 font-medium"
-              : "text-green-600 font-medium"
-          }
-        >
-          {sold_out
-            ? "Brak miejsc"
-            : `${course.available_seats} wolnych miejsc`}
-        </span>
-      </div>
-
-      {success === "true" && (
-        <div className="mb-8 p-4 bg-green-50 border border-green-200 rounded-lg text-green-800 text-sm">
-          Płatność zakończona. Potwierdzenie zapisu zostanie wysłane emailem.
-        </div>
-      )}
-
-      {error === "sold_out" && (
-        <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded-lg text-red-800 text-sm">
-          Niestety wszystkie miejsca zostały właśnie zajęte.
-        </div>
-      )}
-
-      {course.description && (
-        <p className="text-gray-700 leading-relaxed mb-10">
-          {course.description}
-        </p>
-      )}
-
-      <div className="border-t border-gray-200 pt-8 flex items-center justify-between">
-        <span className="text-2xl font-bold">{formatPrice(course.price)}</span>
-
-        <form action={createCheckoutSession}>
-          <input type="hidden" name="courseId" value={course.id} />
-          <button
-            type="submit"
-            disabled={sold_out}
-            className="px-6 py-3 rounded-lg font-medium text-white bg-gray-900 hover:bg-gray-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+      <div className="p-6 sm:p-8">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1 mb-4">
+          <p className="text-[0.6875rem] font-semibold tracking-[0.12em] uppercase text-[#0F6880]">
+            {formatDate(course.date)}
+          </p>
+          <span
+            className={`text-sm font-medium ${
+              sold_out
+                ? "text-[#B83333]"
+                : low
+                ? "text-[#C85B00]"
+                : "text-[#2D8A4E]"
+            }`}
           >
-            {sold_out ? "Wyprzedane" : "Kup teraz"}
-          </button>
-        </form>
+            {sold_out
+              ? "Wyprzedane"
+              : low
+              ? course.available_seats === 1
+                ? "Ostatnie miejsce"
+                : `Ostatnie ${course.available_seats} miejsca`
+              : `${course.available_seats} wolnych miejsc`}
+          </span>
+        </div>
+
+        <h1 className="text-2xl sm:text-3xl font-semibold text-[#1A3A4A] leading-snug mb-4">
+          {course.name}
+        </h1>
+
+        {success === "true" && (
+          <div className="mb-6 p-4 bg-[#F0FAF4] border border-[#B8DFC8] text-[#1A5C34] text-sm rounded">
+            Płatność zakończona. Potwierdzenie zapisu zostanie wysłane emailem.
+          </div>
+        )}
+
+        {error === "sold_out" && (
+          <div className="mb-6 p-4 bg-[#FEF2F2] border border-[#F5C0C0] text-[#991B1B] text-sm rounded">
+            Niestety wszystkie miejsca zostały właśnie zajęte.
+          </div>
+        )}
+
+        {course.description && (
+          <p className="text-[#4E6778] leading-relaxed mb-6">
+            {course.description}
+          </p>
+        )}
+
+        <div className="border-t border-[#EEF3F7] pt-6 flex items-center justify-between gap-4">
+          <span className="text-2xl font-bold text-[#1A3A4A] tabular-nums">
+            {formatPrice(course.price)}
+          </span>
+
+          <form action={createCheckoutSession}>
+            <input type="hidden" name="courseId" value={course.id} />
+            <button
+              type="submit"
+              disabled={sold_out}
+              className="px-6 py-2.5 text-sm font-semibold text-white bg-[#1A3A4A] hover:bg-[#0F2A38] disabled:bg-[#BECDD8] disabled:cursor-not-allowed transition-colors"
+            >
+              {sold_out ? "Wyprzedane" : "Kup teraz"}
+            </button>
+          </form>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -103,17 +118,33 @@ type Props = {
 
 export default function CoursePage({ params, searchParams }: Props) {
   return (
-    <main className="max-w-2xl mx-auto px-4 py-16">
-      <Link
-        href="/"
-        className="text-sm text-gray-500 hover:text-gray-900 mb-8 inline-block"
-      >
-        ← Wszystkie kursy
-      </Link>
+    <div style={{ fontFamily: "var(--font-lexend), system-ui, sans-serif" }}>
+      <PublicHeader />
 
-      <Suspense fallback={<p className="text-gray-400 mt-4">Ładowanie…</p>}>
-        <CourseDetail params={params} searchParams={searchParams} />
-      </Suspense>
-    </main>
+      <main className="max-w-2xl mx-auto px-6 py-12">
+        <Link
+          href="/"
+          className="text-sm text-[#4E6778] hover:text-[#1A3A4A] mb-8 inline-block transition-colors"
+        >
+          ← Wszystkie kursy
+        </Link>
+
+        <Suspense
+          fallback={
+            <div className="border border-[#E8ECEF] bg-white animate-pulse">
+              <div className="aspect-[3/2] bg-[#EEF3F7]" />
+              <div className="p-8 space-y-4">
+                <div className="h-2.5 bg-[#EEF3F7] rounded w-1/4" />
+                <div className="h-6 bg-[#EEF3F7] rounded w-3/4" />
+                <div className="h-4 bg-[#EEF3F7] rounded w-full" />
+                <div className="h-4 bg-[#EEF3F7] rounded w-5/6" />
+              </div>
+            </div>
+          }
+        >
+          <CourseDetail params={params} searchParams={searchParams} />
+        </Suspense>
+      </main>
+    </div>
   );
 }
