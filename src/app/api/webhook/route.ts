@@ -47,17 +47,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ received: true });
   }
 
-  // Pobierz dane uczestnika z Checkout Session
-  const sessions = await stripe.checkout.sessions.list({
-    payment_intent: paymentIntent.id,
-    limit: 1,
-  });
-
-  const session = sessions.data[0];
-  const participantEmail = session?.customer_details?.email ?? "";
-  const participantName =
-    session?.custom_fields?.find((f) => f.key === "participant_name")?.text
-      ?.value ?? "";
+  const participantName = paymentIntent.metadata.participant_name ?? "";
+  const participantEmail = paymentIntent.metadata.participant_email ?? "";
+  const pwdNumber = paymentIntent.metadata.pwd_number ?? null;
 
   // Atomiczny dekrement — funkcja zwraca błąd jeśli available_seats = 0
   const { error: decrementError } = await supabase.rpc(
@@ -75,6 +67,7 @@ export async function POST(request: NextRequest) {
     course_id: courseId,
     name: participantName,
     email: participantEmail,
+    pwd_number: pwdNumber,
     stripe_payment_intent_id: paymentIntent.id,
   });
 

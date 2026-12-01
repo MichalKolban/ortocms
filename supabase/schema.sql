@@ -19,6 +19,7 @@ create table participants (
   course_id                uuid        not null references courses(id),
   name                     text        not null,
   email                    text        not null,
+  pwd_number               text,
   stripe_payment_intent_id text        not null unique,
   created_at               timestamptz default now()
 );

@@ -8,6 +8,7 @@ type Participant = {
   id: string;
   name: string;
   email: string;
+  pwd_number: string | null;
   stripe_payment_intent_id: string;
   created_at: string;
 };
@@ -34,7 +35,7 @@ async function ParticipantsList({ params }: { params: Promise<{ id: string }> })
 
   const { data: participants } = await supabase
     .from("participants")
-    .select("id, name, email, stripe_payment_intent_id, created_at")
+    .select("id, name, email, pwd_number, stripe_payment_intent_id, created_at")
     .eq("course_id", courseId)
     .order("created_at", { ascending: true })
     .returns<Participant[]>();
@@ -58,6 +59,7 @@ async function ParticipantsList({ params }: { params: Promise<{ id: string }> })
               <tr>
                 <th className="text-left px-4 py-3 font-medium text-gray-600">Imię i nazwisko</th>
                 <th className="text-left px-4 py-3 font-medium text-gray-600">Email</th>
+                <th className="text-left px-4 py-3 font-medium text-gray-600">Nr PWZ</th>
                 <th className="text-left px-4 py-3 font-medium text-gray-600">Data zapisu</th>
                 <th className="text-left px-4 py-3 font-medium text-gray-600">ID płatności</th>
               </tr>
@@ -71,6 +73,7 @@ async function ParticipantsList({ params }: { params: Promise<{ id: string }> })
                       {p.email}
                     </a>
                   </td>
+                  <td className="px-4 py-3 text-gray-600 font-mono">{p.pwd_number || "—"}</td>
                   <td className="px-4 py-3 text-gray-600">
                     {new Date(p.created_at).toLocaleDateString("pl-PL", {
                       day: "numeric",

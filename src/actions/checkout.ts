@@ -9,6 +9,13 @@ export async function createCheckoutSession(formData: FormData) {
   const courseId = formData.get("courseId") as string;
   if (!courseId) throw new Error("Brak courseId");
 
+  const participantName = (formData.get("participant_name") as string | null)?.trim() ?? "";
+  const email = (formData.get("email") as string | null)?.trim() ?? "";
+  const pwdNumber = (formData.get("pwd_number") as string | null)?.trim() ?? "";
+
+  if (!participantName || !email) redirect(`/kursy/${courseId}?error=missing_fields`);
+  if (!/^\d{7}$/.test(pwdNumber)) redirect(`/kursy/${courseId}?error=invalid_pwd`);
+
   const supabase = createPublicClient();
   const { data: course } = await supabase
     .from("courses")
@@ -18,7 +25,6 @@ export async function createCheckoutSession(formData: FormData) {
 
   if (!course) throw new Error("Kurs nie istnieje");
 
-  // Hard rule: blokuj po stronie serwera gdy brak miejsc
   if (course.available_seats === 0) {
     redirect(`/kursy/${courseId}?error=sold_out`);
   }
@@ -27,27 +33,24 @@ export async function createCheckoutSession(formData: FormData) {
 
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
+    customer_email: email,
     line_items: [
       {
         quantity: 1,
         price_data: {
           currency: "pln",
           unit_amount: course.price,
-          product_data: {
-            name: course.name,
-          },
+          product_data: { name: course.name },
         },
       },
     ],
-    custom_fields: [
-      {
-        key: "participant_name",
-        label: { type: "custom", custom: "Imię i nazwisko" },
-        type: "text",
-      },
-    ],
     payment_intent_data: {
-      metadata: { course_id: courseId },
+      metadata: {
+        course_id: courseId,
+        participant_name: participantName,
+        participant_email: email,
+        pwd_number: pwdNumber,
+      },
     },
     success_url: `${baseUrl}/kursy/${courseId}?success=true`,
     cancel_url: `${baseUrl}/kursy/${courseId}`,

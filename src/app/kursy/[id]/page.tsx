@@ -87,6 +87,18 @@ async function CourseDetail({
           </div>
         )}
 
+        {error === "invalid_pwd" && (
+          <div className="mb-4 p-3 bg-[#FEF2F2] border border-[#F5C0C0] text-[#991B1B] text-sm rounded">
+            Podaj poprawny 7-cyfrowy numer PWZ.
+          </div>
+        )}
+
+        {error === "missing_fields" && (
+          <div className="mb-4 p-3 bg-[#FEF2F2] border border-[#F5C0C0] text-[#991B1B] text-sm rounded">
+            Wypełnij wszystkie pola przed zakupem.
+          </div>
+        )}
+
         {course.description && (
           <p className="text-sm text-[#4E6778] leading-relaxed flex-1">
             {course.description}
@@ -94,13 +106,60 @@ async function CourseDetail({
         )}
 
         {/* Cena + przycisk */}
-        <div className="border-t border-[#EEF3F7] mt-6 pt-6 flex items-center justify-between gap-4">
-          <span className="text-2xl font-bold text-[#1A3A4A] tabular-nums">
-            {formatPrice(course.price)}
-          </span>
+        <form action={createCheckoutSession} className="border-t border-[#EEF3F7] mt-6 pt-6">
+          <input type="hidden" name="courseId" value={course.id} />
 
-          <form action={createCheckoutSession}>
-            <input type="hidden" name="courseId" value={course.id} />
+          {!sold_out && (
+            <div className="space-y-3 mb-4">
+              <div>
+                <label htmlFor="participant_name" className="block text-xs font-semibold tracking-wide text-[#1A3A4A] mb-1.5">
+                  Imię i nazwisko
+                </label>
+                <input
+                  id="participant_name"
+                  name="participant_name"
+                  type="text"
+                  required
+                  placeholder="Jan Kowalski"
+                  className="w-full border border-[#D1DCE5] px-3 py-2 text-sm text-[#1A3A4A] placeholder:text-[#BECDD8] focus:outline-none focus:border-[#3E9BB5] transition-colors"
+                />
+              </div>
+              <div>
+                <label htmlFor="email" className="block text-xs font-semibold tracking-wide text-[#1A3A4A] mb-1.5">
+                  Adres email
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="jan.kowalski@example.com"
+                  className="w-full border border-[#D1DCE5] px-3 py-2 text-sm text-[#1A3A4A] placeholder:text-[#BECDD8] focus:outline-none focus:border-[#3E9BB5] transition-colors"
+                />
+              </div>
+              <div>
+                <label htmlFor="pwd_number" className="block text-xs font-semibold tracking-wide text-[#1A3A4A] mb-1.5">
+                  Numer prawa wykonywania zawodu (PWZ)
+                </label>
+                <input
+                  id="pwd_number"
+                  name="pwd_number"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]{7}"
+                  maxLength={7}
+                  required
+                  placeholder="7-cyfrowy numer PWZ"
+                  className="w-full border border-[#D1DCE5] px-3 py-2 text-sm text-[#1A3A4A] placeholder:text-[#BECDD8] focus:outline-none focus:border-[#3E9BB5] transition-colors"
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-2xl font-bold text-[#1A3A4A] tabular-nums">
+              {formatPrice(course.price)}
+            </span>
             <button
               type="submit"
               disabled={sold_out}
@@ -108,8 +167,8 @@ async function CourseDetail({
             >
               {sold_out ? "Wyprzedane" : "Kup teraz"}
             </button>
-          </form>
-        </div>
+          </div>
+        </form>
       </div>
     </div>
   );
