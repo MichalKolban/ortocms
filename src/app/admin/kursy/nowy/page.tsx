@@ -17,6 +17,7 @@ export default function NowyCursPage() {
           <Field label="Nazwa kursu" name="name" type="text" required />
           <Field label="Opis (opcjonalny)" name="description" type="textarea" />
           <Field label="Data i godzina" name="date" type="datetime-local" required />
+          <Field label="Harmonogram (opcjonalny)" name="schedule" type="textarea" placeholder="np. sobota 9:00–16:00, niedziela 10:00–17:00" />
           <div className="grid grid-cols-2 gap-4">
             <Field label="Liczba miejsc" name="total_seats" type="number" min="1" required />
             <Field label="Cena (PLN)" name="price" type="number" min="1" step="0.01" required />
@@ -49,6 +50,7 @@ function Field({
   required,
   min,
   step,
+  placeholder,
 }: {
   label: string;
   name: string;
@@ -56,6 +58,7 @@ function Field({
   required?: boolean;
   min?: string;
   step?: string;
+  placeholder?: string;
 }) {
   const cls =
     "border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 w-full";
@@ -65,7 +68,7 @@ function Field({
         {label}
       </label>
       {type === "textarea" ? (
-        <textarea name={name} rows={3} className={cls} />
+        <textarea name={name} rows={3} placeholder={placeholder} className={cls} />
       ) : (
         <input
           name={name}
@@ -73,6 +76,7 @@ function Field({
           required={required}
           min={min}
           step={step}
+          placeholder={placeholder}
           className={cls}
         />
       )}

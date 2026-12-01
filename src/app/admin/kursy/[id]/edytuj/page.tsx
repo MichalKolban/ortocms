@@ -19,7 +19,8 @@ async function EditForm({ params }: { params: Promise<{ id: string }> }) {
 
   if (!course) notFound();
 
-  const dateLocal = new Date(course.date).toISOString().slice(0, 16);
+  const d = new Date(course.date);
+  const dateLocal = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   const priceZl = (course.price / 100).toFixed(2);
 
   return (
@@ -55,6 +56,17 @@ async function EditForm({ params }: { params: Promise<{ id: string }> }) {
             type="datetime-local"
             required
             defaultValue={dateLocal}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-medium text-gray-700">Harmonogram (opcjonalny)</label>
+          <textarea
+            name="schedule"
+            rows={2}
+            defaultValue={course.schedule ?? ""}
+            placeholder="np. sobota 9:00–16:00, niedziela 10:00–17:00"
             className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
           />
         </div>

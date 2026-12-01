@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createCheckoutSession } from "@/actions/checkout";
-import { formatDate, formatPrice } from "@/lib/format";
+import { formatDateTime, formatPrice } from "@/lib/format";
 import { PublicHeader } from "@/components/PublicHeader";
 import type { Course } from "@/types/course";
 
@@ -51,7 +51,7 @@ async function CourseDetail({
         {/* Meta */}
         <div className="mb-5">
           <p className="text-[0.6875rem] font-semibold tracking-[0.12em] uppercase text-[#0F6880]">
-            {formatDate(course.date)}
+            {formatDateTime(course.date)}
           </p>
           {course.schedule && (
             <p className="text-[0.6875rem] text-[#7A96A6] mt-0.5">{course.schedule}</p>
