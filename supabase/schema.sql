@@ -9,6 +9,8 @@ create table courses (
   total_seats      int         not null check (total_seats > 0),
   available_seats  int         not null check (available_seats >= 0),
   price            int         not null check (price > 0), -- w groszach (PLN * 100)
+  image_url        text,
+  schedule         text,
   created_at       timestamptz default now()
 );
 

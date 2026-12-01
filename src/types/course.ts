@@ -7,5 +7,6 @@ export type Course = {
   available_seats: number;
   price: number; // w groszach
   image_url: string | null;
+  schedule: string | null;
   created_at: string;
 };

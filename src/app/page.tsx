@@ -48,8 +48,13 @@ async function CourseGrid() {
                   alt={course.name}
                   fill
                   className="object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                  style={course.image_url.includes("nate-johnston") ? { objectPosition: "center 25%" } : undefined}
                 />
-              ) : (
+              ) : null}
+              {sold_out && (
+                <div className="absolute inset-0 bg-black/40" />
+              )}
+              {!course.image_url && (
                 <div className="absolute inset-0 flex items-center justify-center">
                   <svg
                     className="w-10 h-10 text-[#BECDD8]"

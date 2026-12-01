@@ -31,31 +31,34 @@ async function CourseDetail({
   const low = !sold_out && course.available_seats <= 3;
 
   return (
-    <div className="border border-[#E8ECEF] bg-white">
-      {course.image_url && (
-        <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#EEF3F7]">
+    <div className="border border-[#E8ECEF] bg-white sm:grid sm:grid-cols-[1fr_1fr] lg:grid-cols-[3fr_2fr]">
+      {/* Lewa kolumna — zdjęcie */}
+      <div className="relative min-h-64 sm:min-h-0 bg-[#EEF3F7]">
+        {course.image_url && (
           <Image
             src={course.image_url}
             alt={course.name}
             fill
             className="object-cover"
+            style={course.image_url.includes("nate-johnston") ? { objectPosition: "center 25%" } : undefined}
             priority
           />
-        </div>
-      )}
+        )}
+      </div>
 
-      <div className="p-6 sm:p-8">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-1 mb-4">
+      {/* Prawa kolumna — treść */}
+      <div className="flex flex-col p-6 sm:p-8">
+        {/* Meta */}
+        <div className="mb-5">
           <p className="text-[0.6875rem] font-semibold tracking-[0.12em] uppercase text-[#0F6880]">
             {formatDate(course.date)}
           </p>
+          {course.schedule && (
+            <p className="text-[0.6875rem] text-[#7A96A6] mt-0.5">{course.schedule}</p>
+          )}
           <span
-            className={`text-sm font-medium ${
-              sold_out
-                ? "text-[#B83333]"
-                : low
-                ? "text-[#C85B00]"
-                : "text-[#2D8A4E]"
+            className={`inline-block mt-2 text-sm font-medium ${
+              sold_out ? "text-[#B83333]" : low ? "text-[#C85B00]" : "text-[#2D8A4E]"
             }`}
           >
             {sold_out
@@ -68,29 +71,30 @@ async function CourseDetail({
           </span>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-semibold text-[#1A3A4A] leading-snug mb-4">
+        <h1 className="text-xl sm:text-2xl font-semibold text-[#1A3A4A] leading-snug mb-4">
           {course.name}
         </h1>
 
         {success === "true" && (
-          <div className="mb-6 p-4 bg-[#F0FAF4] border border-[#B8DFC8] text-[#1A5C34] text-sm rounded">
+          <div className="mb-4 p-3 bg-[#F0FAF4] border border-[#B8DFC8] text-[#1A5C34] text-sm rounded">
             Płatność zakończona. Potwierdzenie zapisu zostanie wysłane emailem.
           </div>
         )}
 
         {error === "sold_out" && (
-          <div className="mb-6 p-4 bg-[#FEF2F2] border border-[#F5C0C0] text-[#991B1B] text-sm rounded">
+          <div className="mb-4 p-3 bg-[#FEF2F2] border border-[#F5C0C0] text-[#991B1B] text-sm rounded">
             Niestety wszystkie miejsca zostały właśnie zajęte.
           </div>
         )}
 
         {course.description && (
-          <p className="text-[#4E6778] leading-relaxed mb-6">
+          <p className="text-sm text-[#4E6778] leading-relaxed flex-1">
             {course.description}
           </p>
         )}
 
-        <div className="border-t border-[#EEF3F7] pt-6 flex items-center justify-between gap-4">
+        {/* Cena + przycisk */}
+        <div className="border-t border-[#EEF3F7] mt-6 pt-6 flex items-center justify-between gap-4">
           <span className="text-2xl font-bold text-[#1A3A4A] tabular-nums">
             {formatPrice(course.price)}
           </span>
@@ -121,7 +125,7 @@ export default function CoursePage({ params, searchParams }: Props) {
     <div style={{ fontFamily: "var(--font-lexend), system-ui, sans-serif" }}>
       <PublicHeader />
 
-      <main className="max-w-2xl mx-auto px-6 py-12">
+      <main className="max-w-4xl mx-auto px-6 py-12">
         <Link
           href="/"
           className="text-sm text-[#4E6778] hover:text-[#1A3A4A] mb-8 inline-block transition-colors"
@@ -131,10 +135,10 @@ export default function CoursePage({ params, searchParams }: Props) {
 
         <Suspense
           fallback={
-            <div className="border border-[#E8ECEF] bg-white animate-pulse">
-              <div className="aspect-[3/2] bg-[#EEF3F7]" />
+            <div className="border border-[#E8ECEF] bg-white sm:grid sm:grid-cols-2 animate-pulse">
+              <div className="min-h-64 sm:min-h-0 bg-[#EEF3F7]" />
               <div className="p-8 space-y-4">
-                <div className="h-2.5 bg-[#EEF3F7] rounded w-1/4" />
+                <div className="h-2.5 bg-[#EEF3F7] rounded w-1/3" />
                 <div className="h-6 bg-[#EEF3F7] rounded w-3/4" />
                 <div className="h-4 bg-[#EEF3F7] rounded w-full" />
                 <div className="h-4 bg-[#EEF3F7] rounded w-5/6" />
