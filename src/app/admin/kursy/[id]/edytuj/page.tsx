@@ -19,8 +19,14 @@ async function EditForm({ params }: { params: Promise<{ id: string }> }) {
 
   if (!course) notFound();
 
-  const d = new Date(course.date);
-  const dateLocal = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const dateLocal = new Date(course.date).toLocaleString("sv-SE", {
+    timeZone: "Europe/Warsaw",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).replace(" ", "T");
   const priceZl = (course.price / 100).toFixed(2);
 
   return (
