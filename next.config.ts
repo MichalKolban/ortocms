@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  partialPrefetching: true,
   images: {
     remotePatterns: [
       { hostname: "jmgyzmbazgxkgfjgqwew.supabase.co" },
