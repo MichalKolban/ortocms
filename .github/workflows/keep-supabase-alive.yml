@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Random delay
-        run: sleep $((RANDOM % 7200))
+        run: sleep $((RANDOM % 1800))
 
       - name: Fetch course listing
         run: |
