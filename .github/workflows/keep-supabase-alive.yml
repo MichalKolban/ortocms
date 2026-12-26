@@ -22,4 +22,17 @@ jobs:
         run: |
           curl -f --max-time 15 --retry 3 --retry-delay 60 \
             -H "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36" \
-            https://ortocms.vercel.app/
+            https://ortocms.vercel.app/ \
+            -o /tmp/homepage.html
+
+      - name: Fetch random course page
+        run: |
+          COURSE_URL=$(grep -oE '/kursy/[0-9a-f-]{36}' /tmp/homepage.html | sort -u | shuf | head -1)
+          if [ -n "$COURSE_URL" ]; then
+            echo "Fetching: https://ortocms.vercel.app${COURSE_URL}"
+            curl -f --max-time 15 --retry 2 --retry-delay 30 \
+              -H "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36" \
+              "https://ortocms.vercel.app${COURSE_URL}"
+          else
+            echo "No course URLs found in homepage HTML"
+          fi
